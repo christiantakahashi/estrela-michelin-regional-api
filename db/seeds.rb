@@ -79,7 +79,30 @@ RESTAURANTS = [
     tags: [ "Brasileira", "Encontro com amigos", "Animado", "Área externa", "Wi-Fi" ] },
   { name: "Le Petit Coin", city: "Curitiba", neighborhood: "Batel", address: "Rua Mateus Leme, 400",
     price_range: 4, approved_days_ago: 200, average_rating: 4.6,
-    tags: [ "Francesa", "Jantar romântico", "Comemoração", "Elegante", "Tranquilo", "Aceita reserva" ] }
+    tags: [ "Francesa", "Jantar romântico", "Comemoração", "Elegante", "Tranquilo", "Aceita reserva" ] },
+
+  # Casos de borda: existem no banco, mas NÃO podem aparecer na busca (RN-E05).
+  # Servem para provar que o scope Restaurant.eligible filtra direito.
+  { name: "Alto da Serra", city: "Maringá", neighborhood: "Zona 2", address: "Rua Pioneiro Jacó, 15",
+    price_range: 3, status: :pending, approved_days_ago: nil, average_rating: 4.8,          # ainda não aprovado
+    tags: [ "Francesa", "Comemoração", "Elegante" ] },
+  { name: "Sabor Antigo", city: "Maringá", neighborhood: "Zona 9", address: "Rua Bahia, 310",
+    price_range: 2, status: :rejected, approved_days_ago: nil, average_rating: 2.8,         # reprovado
+    tags: [ "Brasileira", "Com a família", "Descontraído" ] },
+  { name: "Cantina Provisória", city: "Maringá", neighborhood: "Zona 6", address: "Av. Morangueira, 1500",
+    price_range: nil, approved_days_ago: 80, average_rating: 4.0,                            # sem faixa de preço
+    tags: [ "Italiana", "Com a família", "Aconchegante" ] },
+  { name: "Bistrô do Largo", city: "Maringá", neighborhood: "Centro", address: "Praça Raposo Tavares, 20",
+    price_range: 2, approved_days_ago: 120, average_rating: 4.4,                             # sem tag de vibe
+    tags: [ "Italiana", "Jantar romântico" ] },
+  { name: "Cozinha da Vila", city: "Maringá", neighborhood: "Zona 3", address: "Rua Pará, 600",
+    price_range: 2, approved_days_ago: 120, average_rating: 4.2,                             # sem tag de ocasião
+    tags: [ "Brasileira", "Aconchegante" ] },
+
+  # Caso de borda do selo: aprovado há 29 dias, ainda é "Novidade" (RF23).
+  { name: "Nikkei Curitiba", city: "Curitiba", neighborhood: "Água Verde", address: "Rua Brigadeiro Franco, 1500",
+    price_range: 3, approved_days_ago: 29, average_rating: 4.5,
+    tags: [ "Japonesa", "Peruana", "Jantar romântico", "Comemoração", "Elegante", "Aceita reserva" ] }
 ].freeze
 
 ActiveRecord::Base.transaction do
