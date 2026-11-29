@@ -9,9 +9,22 @@ module Api
       def show
         render json: {
           cities: City.order(:name).map { |city| { id: city.id, name: city.name, state: city.state } },
+          tags: tags_by_category,
           price_ranges: Restaurant::PRICE_RANGES.to_a,
           min_ratings: MIN_RATINGS
         }
+      end
+
+      private
+
+      # { "cuisine" => [{id:, name:}, ...], "occasion" => [...], "vibe" => [...], "amenity" => [...] }
+      # Toda categoria aparece, mesmo vazia, para o front não precisar testar se a chave existe.
+      def tags_by_category
+        grouped = Tag.order(:name).group_by(&:category)
+
+        Tag.categories.keys.index_with do |category|
+          Array(grouped[category]).map { |tag| { id: tag.id, name: tag.name } }
+        end
       end
     end
   end
