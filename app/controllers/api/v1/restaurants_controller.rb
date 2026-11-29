@@ -14,7 +14,7 @@ module Api
         end
 
         render json: {
-          ordering: "compatibility",
+          ordering: search.ordering,
           results: search.results.map { |item| result_json(item) },
           suggestion: nil
         }

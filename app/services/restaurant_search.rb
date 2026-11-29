@@ -9,6 +9,7 @@
 #   3. aplicar as restrições: cidade, nota mínima e comodidades
 #   4. calcular a compatibilidade de cada restaurante (RN-C02)
 #   5. tirar quem ficou abaixo de 40% e ordenar pela compatibilidade
+#      (sem ocasião nem vibe não há contexto: ordena pela nota, fluxo 1a)
 class RestaurantSearch
   # Critérios que são listas de ids de tag, com a categoria de cada um.
   TAG_CRITERIA = {
@@ -67,20 +68,31 @@ class RestaurantSearch
 
   # O resultado final: sem quem ficou abaixo de 40%, do mais compatível para o
   # menos. Empate na compatibilidade: maior nota primeiro, depois o nome.
+  # No fluxo 1a a compatibilidade é nil: ninguém é cortado e vale só a nota.
   def results
     items
       .reject { |item| item.compatibility && item.compatibility < MINIMUM_COMPATIBILITY }
       .sort_by { |item| [ -(item.compatibility || 0), -item.restaurant.average_rating, item.restaurant.name ] }
   end
 
+  # Fluxo 1a: sem ocasião nem vibe não há "contexto" para pontuar.
+  def context?
+    informed?(:occasions) || informed?(:vibes)
+  end
+
+  # O que o front mostra acima da lista: "por compatibilidade" ou "por nota".
+  def ordering
+    context? ? "compatibility" : "rating"
+  end
+
   # RN-C02: média ponderada SÓ dos critérios informados, de 0 a 100.
   #   compatibilidade = 100 × Σ(peso × pontuação) ÷ Σ(pesos informados)
   # Ex.: Casa Tulipa na busca da Maria = (30×1 + 30×1 + 25×0 + 15×0,5) ÷ 100 = 68%.
-  # Sem nenhum critério com peso, não há o que pontuar: nil.
+  # Sem contexto (fluxo 1a), não há porcentagem: nil, e o front esconde o "%".
   def compatibility(restaurant)
-    weights = WEIGHTS.select { |key, _| informed?(key) }
-    return nil if weights.empty?
+    return nil unless context?
 
+    weights = WEIGHTS.select { |key, _| informed?(key) }
     points = weights.sum { |key, weight| weight * score(restaurant, key) }
     (100 * points / weights.values.sum).round
   end
