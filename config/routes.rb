@@ -1,10 +1,13 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
+  # Tudo que o front chama fica em /api/v1/... O "v1" permite mudar o formato
+  # no futuro (v2) sem quebrar quem ainda usa a versão antiga.
+  namespace :api do
+    namespace :v1 do
+      # Opções para o front montar os filtros da busca (UC-C04, passo 1).
+      get "search_options", to: "search_options#show"
+    end
+  end
 
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # Responde 200 se a aplicação subiu sem erro.
   get "up" => "rails/health#show", as: :rails_health_check
-
-  # Defines the root path route ("/")
-  # root "posts#index"
 end
