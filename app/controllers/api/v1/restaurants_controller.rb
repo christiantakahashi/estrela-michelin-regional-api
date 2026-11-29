@@ -13,6 +13,10 @@ module Api
                         status: :unprocessable_content
         end
 
+        # RN-C09: guarda a busca no histórico do cliente identificado pelo
+        # cabeçalho X-Client-Id. Sem o cabeçalho, a busca funciona e nada é gravado.
+        SearchHistory.record(client_id: request.headers["X-Client-Id"], criteria: search.criteria)
+
         render json: {
           ordering: search.ordering,
           results: search.results.map { |item| result_json(item) },
