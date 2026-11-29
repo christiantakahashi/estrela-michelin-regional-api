@@ -7,6 +7,7 @@
 #   1. normalizar os critérios: o que veio vazio é ignorado (RN-C01)
 #   2. partir da base elegível (RN-E05): Restaurant.eligible
 #   3. aplicar as restrições: cidade, nota mínima e comodidades
+#   4. calcular a compatibilidade de cada restaurante (RN-C02)
 class RestaurantSearch
   # Critérios que são listas de ids de tag, com a categoria de cada um.
   TAG_CRITERIA = {
@@ -15,6 +16,16 @@ class RestaurantSearch
     vibes: :vibe,
     amenities: :amenity
   }.freeze
+
+  # RN-C02: peso de cada critério na compatibilidade (combinado pelo grupo).
+  WEIGHTS = { occasions: 30, vibes: 30, cuisines: 25, price_range: 15 }.freeze
+
+  # Ordem das tags coincidentes no cartão: culinária, ocasião, vibe.
+  # (Comodidade é restrição e preço não é tag, então não entram.)
+  MATCHED_TAG_ORDER = %i[cuisines occasions vibes].freeze
+
+  # Um restaurante do resultado, com o que o cartão do front mostra.
+  Item = Struct.new(:restaurant, :compatibility, :matched_tags, keyword_init: true)
 
   attr_reader :criteria
 
@@ -41,6 +52,34 @@ class RestaurantSearch
     scope.sort_by { |restaurant| [ -restaurant.average_rating, restaurant.name ] }
   end
 
+  # Cada restaurante que passou pelas restrições, com compatibilidade e tags.
+  def items
+    restaurants.map do |restaurant|
+      Item.new(restaurant: restaurant,
+               compatibility: compatibility(restaurant),
+               matched_tags: matched_tags(restaurant))
+    end
+  end
+
+  # RN-C02: média ponderada SÓ dos critérios informados, de 0 a 100.
+  #   compatibilidade = 100 × Σ(peso × pontuação) ÷ Σ(pesos informados)
+  # Ex.: Casa Tulipa na busca da Maria = (30×1 + 30×1 + 25×0 + 15×0,5) ÷ 100 = 68%.
+  # Sem nenhum critério com peso, não há o que pontuar: nil.
+  def compatibility(restaurant)
+    weights = WEIGHTS.select { |key, _| informed?(key) }
+    return nil if weights.empty?
+
+    points = weights.sum { |key, weight| weight * score(restaurant, key) }
+    (100 * points / weights.values.sum).round
+  end
+
+  # Nomes das tags do restaurante que bateram com o que foi pedido.
+  def matched_tags(restaurant)
+    MATCHED_TAG_ORDER.flat_map do |key|
+      restaurant.tags.select { |tag| criteria[key].include?(tag.id) }.map(&:name).sort
+    end
+  end
+
   # Campos com valor inválido. Se houver algum, o controller responde 422:
   # { "error": "invalid_params", "fields": ["city_id"] }.
   def invalid_fields
@@ -63,6 +102,33 @@ class RestaurantSearch
   end
 
   private
+
+  def informed?(key)
+    value = criteria[key]
+    value.is_a?(Array) ? value.any? : !value.nil?
+  end
+
+  # Pontuação de 0 a 1 do restaurante num critério.
+  def score(restaurant, key)
+    key == :price_range ? price_score(restaurant) : tag_score(restaurant, key)
+  end
+
+  # Fração das tags pedidas que o restaurante tem (2 de 2 vibes = 1; 1 de 2 = 0,5).
+  # Rational guarda a fração exata (1/2), sem erro de arredondamento do float.
+  def tag_score(restaurant, key)
+    wanted = criteria[key]
+    owned = restaurant.tags.count { |tag| wanted.include?(tag.id) }
+    Rational(owned, wanted.size)
+  end
+
+  # Faixa pedida = 1; faixa vizinha (um $ a mais ou a menos) = 0,5; o resto = 0.
+  def price_score(restaurant)
+    distance = (restaurant.price_range - criteria[:price_range]).abs
+    return 1r if distance.zero?
+    return 1/2r if distance == 1
+
+    0r
+  end
 
   # RN-C01: critério ausente ou em branco vira nil (ou lista vazia) e não filtra.
   def normalize(params)
