@@ -10,6 +10,7 @@
 #   4. calcular a compatibilidade de cada restaurante (RN-C02)
 #   5. tirar quem ficou abaixo de 40% e ordenar pela compatibilidade
 #      (sem ocasião nem vibe não há contexto: ordena pela nota, fluxo 1a)
+#   6. sem nenhum resultado: sugerir qual critério remover (fluxo 5c)
 class RestaurantSearch
   # Critérios que são listas de ids de tag, com a categoria de cada um.
   TAG_CRITERIA = {
@@ -28,6 +29,11 @@ class RestaurantSearch
   # Ordem das tags coincidentes no cartão: culinária, ocasião, vibe.
   # (Comodidade é restrição e preço não é tag, então não entram.)
   MATCHED_TAG_ORDER = %i[cuisines occasions vibes].freeze
+
+  # Fluxo 5c: desempate da sugestão quando dois critérios devolveriam o mesmo
+  # número de restaurantes. Vem primeiro o mais restritivo (o que o cliente
+  # provavelmente aceita afrouxar). Os nomes são os que o front usa.
+  SUGGESTION_ORDER = %i[min_rating amenities city_id price_range cuisines vibes occasions].freeze
 
   # Um restaurante do resultado, com o que o cartão do front mostra.
   Item = Struct.new(:restaurant, :compatibility, :matched_tags, keyword_init: true)
@@ -70,9 +76,26 @@ class RestaurantSearch
   # menos. Empate na compatibilidade: maior nota primeiro, depois o nome.
   # No fluxo 1a a compatibilidade é nil: ninguém é cortado e vale só a nota.
   def results
-    items
+    @results ||= items
       .reject { |item| item.compatibility && item.compatibility < MINIMUM_COMPATIBILITY }
       .sort_by { |item| [ -(item.compatibility || 0), -item.restaurant.average_rating, item.restaurant.name ] }
+  end
+
+  # Fluxo 5c: quando a busca não acha nada, refaz a busca tirando UM critério
+  # por vez e sugere o que traria mais restaurantes de volta.
+  # Devolve { remove: "amenities", would_return: 3 } ou nil.
+  def suggestion
+    return nil if results.any?
+
+    options = SUGGESTION_ORDER.filter_map do |key|
+      next unless informed?(key)
+
+      count = RestaurantSearch.new(criteria.merge(key => criteria[key].is_a?(Array) ? [] : nil)).results.size
+      { remove: key.to_s, would_return: count } if count.positive?
+    end
+
+    # O que devolve mais; no empate, o primeiro da SUGGESTION_ORDER (max_by mantém o primeiro).
+    options.max_by { |option| option[:would_return] }
   end
 
   # Fluxo 1a: sem ocasião nem vibe não há "contexto" para pontuar.

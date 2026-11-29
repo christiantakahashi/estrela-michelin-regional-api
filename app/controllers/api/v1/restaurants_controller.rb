@@ -16,7 +16,7 @@ module Api
         render json: {
           ordering: search.ordering,
           results: search.results.map { |item| result_json(item) },
-          suggestion: nil
+          suggestion: search.suggestion
         }
       end
 
