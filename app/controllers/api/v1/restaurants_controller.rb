@@ -6,6 +6,13 @@ module Api
       def search
         search = RestaurantSearch.new(search_params)
 
+        # Parâmetro inválido (cidade que não existe, preço 7...): 422 Unprocessable Content.
+        # O front (client.ts) lê o "fields" para mostrar o erro.
+        unless search.valid?
+          return render json: { error: "invalid_params", fields: search.invalid_fields },
+                        status: :unprocessable_content
+        end
+
         render json: {
           ordering: "rating",
           results: search.restaurants.map { |restaurant| result_json(restaurant) },

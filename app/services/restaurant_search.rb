@@ -41,6 +41,27 @@ class RestaurantSearch
     scope.sort_by { |restaurant| [ -restaurant.average_rating, restaurant.name ] }
   end
 
+  # Campos com valor inválido. Se houver algum, o controller responde 422:
+  # { "error": "invalid_params", "fields": ["city_id"] }.
+  def invalid_fields
+    fields = @malformed.dup
+    fields << :city_id if criteria[:city_id] && !City.exists?(criteria[:city_id])
+    fields << :min_rating if criteria[:min_rating] && !(0..5).cover?(criteria[:min_rating])
+    fields << :price_range if criteria[:price_range] && !Restaurant::PRICE_RANGES.include?(criteria[:price_range])
+
+    # Tag que não existe, ou que é de outra categoria (ex.: id de vibe em cuisines[]).
+    TAG_CRITERIA.each do |key, category|
+      ids = criteria[key]
+      fields << key if ids.any? && Tag.where(id: ids, category: category).count != ids.size
+    end
+
+    fields.uniq.map(&:to_s)
+  end
+
+  def valid?
+    invalid_fields.empty?
+  end
+
   private
 
   # RN-C01: critério ausente ou em branco vira nil (ou lista vazia) e não filtra.
