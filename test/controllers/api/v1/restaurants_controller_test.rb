@@ -24,6 +24,25 @@ class Api::V1::RestaurantsControllerTest < ActionDispatch::IntegrationTest
     assert_not_empty response.parsed_body["results"]
   end
 
+  test "com ocasião ou vibe devolve a compatibilidade e as tags que bateram" do
+    get "/api/v1/restaurants/search",
+        params: { vibes: [ tags(:aconchegante).id ], cuisines: [ tags(:italiana).id ] }
+
+    body = response.parsed_body
+    assert_equal "compatibility", body["ordering"]
+    cantina = body["results"].first
+    assert_equal 100, cantina["compatibility"]
+    assert_equal [ "Italiana", "Aconchegante" ], cantina["matched_tags"]
+  end
+
+  test "sem ocasião nem vibe devolve ordering rating e compatibility null (fluxo 1a)" do
+    get "/api/v1/restaurants/search", params: { cuisines: [ tags(:italiana).id ] }
+
+    body = response.parsed_body
+    assert_equal "rating", body["ordering"]
+    assert_nil body["results"].first["compatibility"]
+  end
+
   test "cidade inexistente devolve 422 com o campo" do
     get "/api/v1/restaurants/search", params: { city_id: 999_999 }
 
