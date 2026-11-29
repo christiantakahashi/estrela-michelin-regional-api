@@ -1,9 +1,31 @@
-# This file should ensure the existence of records required to run the application in every environment (production,
-# development, test). The code here should be idempotent so that it can be executed at any point in every environment.
-# The data can then be loaded with the bin/rails db:seed command (or created alongside the database with db:setup).
+# Dados de exemplo da busca do UC-C04. O cadastro e a aprovação de
+# restaurantes (UC-E03, UC-E04, UC-A01) ficam fora desta entrega, então
+# tudo entra por aqui.
 #
-# Example:
-#
-#   ["Action", "Comedy", "Drama", "Horror"].each do |genre_name|
-#     MovieGenre.find_or_create_by!(name: genre_name)
-#   end
+# Pode rodar quantas vezes quiser (bin/rails db:seed): o find_or_create_by!
+# procura antes de criar, então nada é duplicado.
+
+# Cidades do filtro de região (a busca não usa mapa).
+CITIES = [
+  { name: "Maringá",  state: "PR" },
+  { name: "Londrina", state: "PR" },
+  { name: "Curitiba", state: "PR" }
+].freeze
+
+# As opções de cada caixinha do front, agrupadas pela categoria do enum de Tag.
+TAGS = {
+  cuisine:  [ "Italiana", "Japonesa", "Brasileira", "Árabe", "Vegetariana", "Peruana", "Francesa" ],
+  occasion: [ "Jantar romântico", "Com a família", "Almoço de negócios", "Comemoração", "Encontro com amigos" ],
+  vibe:     [ "Aconchegante", "Animado", "Tranquilo", "Elegante", "Descontraído" ],
+  amenity:  [ "Estacionamento", "Acessível", "Aceita reserva", "Área externa", "Wi-Fi" ]
+}.freeze
+
+ActiveRecord::Base.transaction do
+  CITIES.each { |attributes| City.find_or_create_by!(**attributes) }
+
+  TAGS.each do |category, names|
+    names.each { |name| Tag.find_or_create_by!(name: name, category: category) }
+  end
+end
+
+puts "#{City.count} cidades, #{Tag.count} tags."
