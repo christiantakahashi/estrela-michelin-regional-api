@@ -21,6 +21,16 @@ class Api::V1::SearchOptionsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ { "id" => tags(:aconchegante).id, "name" => "Aconchegante" } ], tags["vibe"]
   end
 
+  test "devolve uma lista por categoria na raiz, no formato que a tela de filtros lê" do
+    get "/api/v1/search_options"
+
+    body = response.parsed_body
+    assert_equal [ { "id" => tags(:italiana).id, "name" => "Italiana" } ], body["cuisines"]
+    assert_equal [ { "id" => tags(:romantico).id, "name" => "Jantar romântico" } ], body["occasions"]
+    assert_equal [ { "id" => tags(:aconchegante).id, "name" => "Aconchegante" } ], body["vibes"]
+    assert_equal [ { "id" => tags(:estacionamento).id, "name" => "Estacionamento" } ], body["amenities"]
+  end
+
   test "categoria sem tags aparece como lista vazia" do
     tags(:aconchegante).destroy
 
