@@ -8,6 +8,7 @@
 #   2. partir da base elegível (RN-E05): Restaurant.eligible
 #   3. aplicar as restrições: cidade, nota mínima e comodidades
 #   4. calcular a compatibilidade de cada restaurante (RN-C02)
+#   5. tirar quem ficou abaixo de 40% e ordenar pela compatibilidade
 class RestaurantSearch
   # Critérios que são listas de ids de tag, com a categoria de cada um.
   TAG_CRITERIA = {
@@ -19,6 +20,9 @@ class RestaurantSearch
 
   # RN-C02: peso de cada critério na compatibilidade (combinado pelo grupo).
   WEIGHTS = { occasions: 30, vibes: 30, cuisines: 25, price_range: 15 }.freeze
+
+  # Abaixo desta compatibilidade o restaurante sai da lista (RN-C02).
+  MINIMUM_COMPATIBILITY = 40
 
   # Ordem das tags coincidentes no cartão: culinária, ocasião, vibe.
   # (Comodidade é restrição e preço não é tag, então não entram.)
@@ -59,6 +63,14 @@ class RestaurantSearch
                compatibility: compatibility(restaurant),
                matched_tags: matched_tags(restaurant))
     end
+  end
+
+  # O resultado final: sem quem ficou abaixo de 40%, do mais compatível para o
+  # menos. Empate na compatibilidade: maior nota primeiro, depois o nome.
+  def results
+    items
+      .reject { |item| item.compatibility && item.compatibility < MINIMUM_COMPATIBILITY }
+      .sort_by { |item| [ -(item.compatibility || 0), -item.restaurant.average_rating, item.restaurant.name ] }
   end
 
   # RN-C02: média ponderada SÓ dos critérios informados, de 0 a 100.
