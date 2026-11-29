@@ -5,6 +5,9 @@ Rails.application.routes.draw do
     namespace :v1 do
       # Opções para o front montar os filtros da busca (UC-C04, passo 1).
       get "search_options", to: "search_options#show"
+
+      # UC-C04 Buscar restaurantes por contexto.
+      get "restaurants/search", to: "restaurants#search"
     end
   end
 
