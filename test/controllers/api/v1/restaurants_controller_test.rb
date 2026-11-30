@@ -43,6 +43,39 @@ class Api::V1::RestaurantsControllerTest < ActionDispatch::IntegrationTest
     assert_nil body["results"].first["compatibility"]
   end
 
+  test "busca sem resultado devolve a sugestão de critério a remover (fluxo 5c)" do
+    # Só a cantina passa na cidade, e ela não tem estacionamento.
+    get "/api/v1/restaurants/search",
+        params: { city_id: cities(:maringa).id, amenities: [ tags(:estacionamento).id ] }
+
+    body = response.parsed_body
+    assert_empty body["results"]
+    assert_equal({ "remove" => "amenities", "would_return" => 1 }, body["suggestion"])
+  end
+
+  test "com X-Client-Id grava a busca no histórico (RN-C09)" do
+    assert_difference "SearchHistory.count", 1 do
+      get "/api/v1/restaurants/search", params: { city_id: cities(:maringa).id },
+                                        headers: { "X-Client-Id" => "maria" }
+    end
+
+    assert_equal cities(:maringa).id, SearchHistory.last.criteria["city_id"]
+  end
+
+  test "sem X-Client-Id a busca funciona e não grava histórico" do
+    assert_no_difference "SearchHistory.count" do
+      get "/api/v1/restaurants/search", params: { city_id: cities(:maringa).id }
+    end
+
+    assert_response :success
+  end
+
+  test "busca inválida não grava histórico" do
+    assert_no_difference "SearchHistory.count" do
+      get "/api/v1/restaurants/search", params: { city_id: 999_999 }, headers: { "X-Client-Id" => "maria" }
+    end
+  end
+
   test "cidade inexistente devolve 422 com o campo" do
     get "/api/v1/restaurants/search", params: { city_id: 999_999 }
 

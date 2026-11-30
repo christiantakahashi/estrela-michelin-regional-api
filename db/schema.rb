@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_185709) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_222620) do
   create_table "cities", force: :cascade do |t|
     t.string "name", null: false
     t.string "state", null: false
@@ -42,6 +42,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_185709) do
     t.datetime "updated_at", null: false
     t.index ["city_id"], name: "index_restaurants_on_city_id"
     t.index ["status"], name: "index_restaurants_on_status"
+  end
+
+  create_table "search_histories", force: :cascade do |t|
+    t.string "client_id", null: false
+    t.json "criteria", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["client_id", "created_at"], name: "index_search_histories_on_client_id_and_created_at"
   end
 
   create_table "tags", force: :cascade do |t|
