@@ -10,7 +10,7 @@ cantina:
   approved_at: <%= 12.days.ago %>
   average_rating: 4.6
 
-osteira:
+osteria:
   name: Osteria Fiore
   city: curitiba
   neighborhood: Batel
@@ -19,3 +19,17 @@ osteira:
   status: approved
   approved_at: <%= 200.days.ago %>
   average_rating: 4.7
+
+pizzaria_pendente:
+  name: Pizzaria Pendente
+  city: maringa
+  price_range: 1
+  status: pending
+  average_rating: 4.0
+
+bistro_sem_preco:
+  name: Bistrô Sem Preço
+  city: maringa
+  status: approved
+  approved_at: <%= 5.days.ago %>
+  average_rating: 4.2
