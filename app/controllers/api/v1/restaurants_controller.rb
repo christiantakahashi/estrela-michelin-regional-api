@@ -14,8 +14,8 @@ module Api
         end
 
         render json: {
-          ordering: "rating",
-          results: search.restaurants.map { |restaurant| result_json(restaurant) },
+          ordering: search.ordering,
+          results: search.results.map { |item| result_json(item) },
           suggestion: nil
         }
       end
@@ -30,7 +30,9 @@ module Api
       end
 
       # Um cartão de resultado, no formato que o front (RestaurantCard) lê.
-      def result_json(restaurant)
+      def result_json(item)
+        restaurant = item.restaurant
+
         {
           id: restaurant.id,
           name: restaurant.name,
@@ -38,8 +40,8 @@ module Api
           neighborhood: restaurant.neighborhood,
           price_range: restaurant.price_range,
           average_rating: restaurant.average_rating.to_f,
-          compatibility: nil,
-          matched_tags: [],
+          compatibility: item.compatibility,
+          matched_tags: item.matched_tags,
           is_new: restaurant.recently_approved?
         }
       end
