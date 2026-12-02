@@ -1,0 +1,35 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+cantina:
+  name: Cantina da Nonna
+  city: maringa
+  neighborhood: zona 7
+  address: Av. Brasil, 1200
+  price_range: 2
+  status: approved
+  approved_at: <%= 12.days.ago %>
+  average_rating: 4.6
+
+osteria:
+  name: Osteria Fiore
+  city: curitiba
+  neighborhood: Batel
+  address: Rua Bispo Dom José, 300
+  price_range: 3
+  status: approved
+  approved_at: <%= 200.days.ago %>
+  average_rating: 4.7
+
+pizzaria_pendente:
+  name: Pizzaria Pendente
+  city: maringa
+  price_range: 1
+  status: pending
+  average_rating: 4.0
+
+bistro_sem_preco:
+  name: Bistrô Sem Preço
+  city: maringa
+  status: approved
+  approved_at: <%= 5.days.ago %>
+  average_rating: 4.2

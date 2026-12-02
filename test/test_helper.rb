@@ -10,6 +10,20 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # Cria um restaurante aprovado e elegível para a busca, com as tags pelo nome
+    # da fixture (ex.: tags: %i[italiana romantico aconchegante]).
+    # Usado nos testes da busca para montar cada cenário de forma explícita.
+    def create_restaurant(name:, city: :maringa, price_range: 2, average_rating: 4.0,
+                          approved_days_ago: 100, tags: %i[romantico aconchegante])
+      Restaurant.create!(
+        name: name,
+        city: cities(city),
+        price_range: price_range,
+        average_rating: average_rating,
+        status: :approved,
+        approved_at: approved_days_ago.days.ago,
+        tags: tags.map { |tag| tags(tag) }
+      )
+    end
   end
 end
