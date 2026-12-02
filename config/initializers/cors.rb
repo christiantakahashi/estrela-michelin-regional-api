@@ -1,16 +1,18 @@
-# Be sure to restart your server when you modify this file.
-
-# Avoid CORS issues when API is called from the frontend app.
-# Handle Cross-Origin Resource Sharing (CORS) in order to accept cross-origin Ajax requests.
-
-# Read more: https://github.com/cyu/rack-cors
-
-# Rails.application.config.middleware.insert_before 0, Rack::Cors do
-#   allow do
-#     origins "example.com"
+# CORS (Cross-Origin Resource Sharing).
 #
-#     resource "*",
-#       headers: :any,
-#       methods: [:get, :post, :put, :patch, :delete, :options, :head]
-#   end
-# end
+# O front roda em http://localhost:5173 (Vite) e a API em http://localhost:3000.
+# Para o navegador, são "origens" diferentes, e ele bloqueia a resposta da API
+# a menos que a API diga que aquela origem pode ler. É isso que este arquivo faz.
+#
+# Para liberar outra origem (ex.: o front publicado), defina CORS_ORIGINS com as
+# origens separadas por vírgula. Reinicie o servidor depois de mudar este arquivo.
+Rails.application.config.middleware.insert_before 0, Rack::Cors do
+  allow do
+    origins(*ENV.fetch("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(","))
+
+    # A API só tem leituras (GET). O X-Client-Id é o cabeçalho do histórico (RN-C09).
+    resource "/api/*",
+      headers: :any,
+      methods: [ :get, :options, :head ]
+  end
+end

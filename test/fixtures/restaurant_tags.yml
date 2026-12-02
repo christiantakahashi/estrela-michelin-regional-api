@@ -1,0 +1,33 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+cantina_italiana:
+  restaurant: cantina
+  tag: italiana
+
+cantina_romantico:
+  restaurant: cantina
+  tag: romantico
+
+cantina_aconchegante:
+  restaurant: cantina
+  tag: aconchegante
+
+pizzaria_romantico:
+  restaurant: pizzaria_pendente
+  tag: romantico
+
+pizzaria_aconchegante:
+  restaurant: pizzaria_pendente
+  tag: aconchegante
+
+bistro_romantico:
+  restaurant: bistro_sem_preco
+  tag: romantico
+
+bistro_aconchegante:
+  restaurant: bistro_sem_preco
+  tag: aconchegante
+
+osteria_aconchegante:
+  restaurant: osteria
+  tag: aconchegante
