@@ -1,0 +1,6 @@
+# Os scripts de bin/ rodam dentro do container Linux (bind mount da pasta do
+# Windows). Com CRLF o shebang vira "#!/usr/bin/env ruby\r" e o container morre
+# com "env: 'ruby\r': No such file or directory". Force LF.
+* text=auto eol=lf
+bin/* text eol=lf
+*.sqlite3 binary
